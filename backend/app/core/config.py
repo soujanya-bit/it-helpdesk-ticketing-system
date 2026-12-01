@@ -55,7 +55,12 @@ class Settings(BaseSettings):
         """
         Enforce essential production security requirements.
         """
-
+        if not self.database_url.startswith(
+            ("sqlite:///", "postgresql+psycopg://")
+        ):
+            raise ValueError(
+                "DATABASE_URL must use SQLite or PostgreSQL with Psycopg."
+            )
         if self.secret_key == "dev-only-change-this-secret-key":
             raise ValueError(
                 "The default development JWT secret is not allowed."

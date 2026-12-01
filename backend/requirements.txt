@@ -11,6 +11,7 @@ email-validator
 # Database
 sqlalchemy
 alembic
+psycopg[binary]
 
 # Authentication and security
 PyJWT
