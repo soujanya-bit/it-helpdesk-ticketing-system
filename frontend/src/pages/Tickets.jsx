@@ -29,9 +29,13 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 
 import Navbar from "../components/layout/Navbar";
 import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 
 function Tickets() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const isAgent = user?.role === "agent";
 
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +71,7 @@ function Tickets() {
       } catch (err) {
         setError(
           err.response?.data?.detail ||
-          "Unable to retrieve tickets."
+            "Unable to retrieve tickets."
         );
       } finally {
         setLoading(false);
@@ -125,21 +129,25 @@ function Tickets() {
         >
           <Box>
             <Typography variant="h4" fontWeight="bold">
-              My Tickets
+              {isAgent ? "Assigned Tickets" : "My Tickets"}
             </Typography>
 
             <Typography color="text.secondary" mt={1}>
-              View and track your support requests.
+              {isAgent
+                ? "View and manage tickets assigned to you."
+                : "View and track your support requests."}
             </Typography>
           </Box>
 
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => navigate("/tickets/new")}
-          >
-            Create Ticket
-          </Button>
+          {!isAgent && (
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => navigate("/tickets/new")}
+            >
+              Create Ticket
+            </Button>
+          )}
         </Box>
 
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
@@ -147,11 +155,7 @@ function Tickets() {
             Filter Tickets
           </Typography>
 
-          <Box
-            display="flex"
-            gap={2}
-            flexWrap="wrap"
-          >
+          <Box display="flex" gap={2} flexWrap="wrap">
             <TextField
               label="Search by subject"
               value={search}
@@ -208,19 +212,33 @@ function Tickets() {
           </Box>
         ) : tickets.length === 0 ? (
           <Alert severity="info">
-            No tickets found. Try changing your filters or create a new ticket.
+            {isAgent
+              ? "No tickets are currently assigned to you."
+              : "No tickets found. Try changing your filters or create a new ticket."}
           </Alert>
         ) : (
           <TableContainer component={Paper} elevation={2}>
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell><strong>Subject</strong></TableCell>
-                  <TableCell><strong>Category</strong></TableCell>
-                  <TableCell><strong>Status</strong></TableCell>
-                  <TableCell><strong>Priority</strong></TableCell>
-                  <TableCell><strong>Created</strong></TableCell>
-                  <TableCell align="center"><strong>Action</strong></TableCell>
+                  <TableCell>
+                    <strong>Subject</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Category</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Status</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Priority</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Created</strong>
+                  </TableCell>
+                  <TableCell align="center">
+                    <strong>Action</strong>
+                  </TableCell>
                 </TableRow>
               </TableHead>
 

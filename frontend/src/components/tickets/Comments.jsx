@@ -34,19 +34,19 @@ function Comments({ ticketId }) {
   const canAddInternalNotes =
     user?.role === "agent" || user?.role === "admin";
 
+
   const fetchComments = useCallback(async () => {
     try {
-      setError("");
-
       const response = await api.get(
         `/tickets/${ticketId}/comments`
       );
 
       setComments(response.data);
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Unable to load comments."
+          "Unable to load comments."
       );
     } finally {
       setLoading(false);
@@ -54,8 +54,39 @@ function Comments({ ticketId }) {
   }, [ticketId]);
 
   useEffect(() => {
-    fetchComments();
-  }, [fetchComments]);
+    let cancelled = false;
+
+    const loadComments = async () => {
+      try {
+        const response = await api.get(
+          `/tickets/${ticketId}/comments`
+        );
+
+        if (!cancelled) {
+          setComments(response.data);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.detail ||
+              "Unable to load comments."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadComments();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ticketId]);
+
 
   const handleSubmit = async (event) => {
     event.preventDefault();

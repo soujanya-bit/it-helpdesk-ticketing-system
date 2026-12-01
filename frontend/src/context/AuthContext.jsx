@@ -20,7 +20,7 @@ export function AuthProvider({ children }) {
       const response = await api.get("/auth/me");
       setUser(response.data);
       return response.data;
-    } catch (error) {
+    } catch  {
       localStorage.removeItem("access_token");
       setUser(null);
       return null;
@@ -97,6 +97,7 @@ export function AuthProvider({ children }) {
 }
 
 // Custom hook for accessing authentication.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 

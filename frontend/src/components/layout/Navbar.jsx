@@ -15,13 +15,15 @@ function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const dashboardPath = {
-    employee: "/dashboard",
-    agent: "/agent",
-    admin: "/admin",
-  };
+  const dashboardPath =
+    user?.role === "admin"
+      ? "/admin"
+      : user?.role === "agent"
+        ? "/agent"
+        : "/dashboard";
 
-  const currentDashboard = dashboardPath[user?.role] || "/dashboard";
+  const ticketLabel =
+    user?.role === "agent" ? "Assigned Tickets" : "My Tickets";
 
   const handleLogout = () => {
     logout();
@@ -46,46 +48,24 @@ function Navbar() {
             fontWeight: "bold",
             cursor: "pointer",
           }}
-          onClick={() => navigate(currentDashboard)}
+          onClick={() => navigate(dashboardPath)}
         >
           IT Helpdesk
         </Typography>
 
         <Button
           color="inherit"
-          onClick={() => navigate(currentDashboard)}
+          onClick={() => navigate(dashboardPath)}
         >
-          {user?.role === "agent"
-            ? "Agent Dashboard"
-            : user?.role === "admin"
-              ? "Admin Dashboard"
-              : "Dashboard"}
+          Dashboard
         </Button>
 
-        {user?.role === "employee" && (
+        {user?.role !== "admin" && (
           <Button
             color="inherit"
             onClick={() => navigate("/tickets")}
           >
-            My Tickets
-          </Button>
-        )}
-
-        {user?.role === "agent" && (
-          <Button
-            color="inherit"
-            onClick={() => navigate("/agent")}
-          >
-            Assigned Tickets
-          </Button>
-        )}
-
-        {user?.role === "admin" && (
-          <Button
-            color="inherit"
-            onClick={() => navigate("/admin")}
-          >
-            Ticket Management
+            {ticketLabel}
           </Button>
         )}
 

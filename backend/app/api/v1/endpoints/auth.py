@@ -116,7 +116,7 @@ def login_user(
 
 @router.get("/me", response_model=UserResponse)
 def get_me(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user), # noqa: B008
 ):
     """Return the currently authenticated user."""
 

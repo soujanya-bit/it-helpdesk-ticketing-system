@@ -1,7 +1,8 @@
+
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Project root: helpdesk-system/
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
     # Application settings
     app_name: str = "IT Helpdesk System"
     environment: str = "development"
-    debug: bool = True
+    debug: bool = False
 
     # API settings
     api_v1_prefix: str = "/api/v1"
@@ -35,7 +36,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./helpdesk.db"
 
     # Authentication settings
-    secret_key: str = "dev-only-change-this-secret-key"
+    # There is deliberately no default secret.
+    # The application requires an environment-provided secret.
+    secret_key: str = Field(min_length=32)
+
     access_token_expire_minutes: int = Field(
         default=30,
         gt=0,
@@ -46,6 +50,32 @@ class Settings(BaseSettings):
         "http://localhost:5173",
     ]
 
+    @model_validator(mode="after")
+    def validate_security_settings(self):
+        """
+        Enforce essential production security requirements.
+        """
+
+        if self.secret_key == "dev-only-change-this-secret-key":
+            raise ValueError(
+                "The default development JWT secret is not allowed."
+            )
+
+        if "replace_with" in self.secret_key.lower():
+            raise ValueError(
+                "Replace the placeholder JWT secret with a generated secret."
+            )
+
+        if (
+            self.environment.lower() == "production"
+            and self.debug
+        ):
+            raise ValueError(
+                "Debug mode must be disabled in production."
+            )
+
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:
@@ -55,6 +85,7 @@ def get_settings() -> Settings:
     The configuration is loaded once and reused
     throughout the application.
     """
+
     return Settings()
 
 

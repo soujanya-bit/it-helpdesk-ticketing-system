@@ -39,12 +39,12 @@ function TicketDetails() {
 
   const canManageTicket = ["agent", "admin"].includes(user?.role);
 
+
   const fetchTicket = useCallback(async () => {
     try {
-      setError("");
-
       const response = await api.get(`/tickets/${ticketId}`);
       setTicket(response.data);
+      setError("");
     } catch (err) {
       setError(
         err.response?.data?.detail ||
@@ -56,8 +56,37 @@ function TicketDetails() {
   }, [ticketId]);
 
   useEffect(() => {
-    fetchTicket();
-  }, [fetchTicket]);
+    let cancelled = false;
+
+    const loadTicket = async () => {
+      try {
+        const response = await api.get(`/tickets/${ticketId}`);
+
+        if (!cancelled) {
+          setTicket(response.data);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.detail ||
+              "Unable to load ticket details."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadTicket();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ticketId]);
+
 
   const formatDate = (date) => {
     if (!date) return "Not available";
